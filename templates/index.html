@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA Web Creator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
+<body>
+<div class="app-container">
+    <header class="app-header">
+        <h1>IA Web Creator</h1>
+        <p>Describe la web que quieres y la IA generará el HTML+CSS. Puedes especificar colores, temas y tipografías.</p>
+    </header>
+
+    <main class="columns">
+        <!-- LEFT COLUMN: Prompt y Parámetros -->
+        <section class="column left-column">
+            <form id="prompt-form">
+                <label for="prompt" class="label-title">Describe tu página web:</label>
+                <textarea id="prompt" name="prompt" rows="8"
+                          placeholder="Ejemplo: &quot;Landing page para gimnasio con colores #1e40af y #dc2626, tema moderno, fuente Poppins...&quot;"></textarea>
+                
+                <input type="hidden" id="main-context" value="">
+                
+                <!-- Parámetros de Diseño -->
+                <div class="design-params">
+                    <h3>Parámetros de Diseño (Opcional)</h3>
+                    
+                    <div class="params-grid">
+                        <div class="param-group">
+                            <label for="primary-color">Color Primario:</label>
+                            <input type="color" id="primary-color" value="#2563eb">
+                            <div class="color-preview" id="primary-preview" style="background-color: #2563eb;"></div>
+                        </div>
+                        
+                        <div class="param-group">
+                            <label for="secondary-color">Color Secundario:</label>
+                            <input type="color" id="secondary-color" value="#7c3aed">
+                            <div class="color-preview" id="secondary-preview" style="background-color: #7c3aed;"></div>
+                        </div>
+                        
+                        <div class="param-group">
+                            <label for="background-color">Color de Fondo:</label>
+                            <input type="color" id="background-color" value="#ffffff">
+                            <div class="color-preview" id="background-preview" style="background-color: #ffffff;"></div>
+                        </div>
+                        
+                        <div class="param-group">
+                            <label for="theme-select">Tema:</label>
+                            <select id="theme-select">
+                                <option value="">Auto-detectar</option>
+                                <option value="portfolio">Portfolio</option>
+                                <option value="landing">Landing Page</option>
+                                <option value="blog">Blog</option>
+                                <option value="ecommerce">E-commerce</option>
+                                <option value="corporativo">Corporativo</option>
+                                <option value="restaurante">Restaurante</option>
+                                <option value="gimnasio">Gimnasio</option>
+                                <option value="educativo">Educativo</option>
+                                <option value="creativo">Creativo</option>
+                                <option value="tecnologia">Tecnología</option>
+                            </select>
+                        </div>
+                        
+                        <div class="param-group">
+                            <label for="font-family">Tipografía:</label>
+                            <select id="font-family">
+                                <option value="">Auto-detectar</option>
+                                <option value="system-ui">System UI</option>
+                                <option value="Arial, sans-serif">Arial</option>
+                                <option value="Helvetica, Arial, sans-serif">Helvetica</option>
+                                <option value="'Roboto', sans-serif">Roboto</option>
+                                <option value="'Open Sans', sans-serif">Open Sans</option>
+                                <option value="'Montserrat', sans-serif">Montserrat</option>
+                                <option value="'Poppins', sans-serif">Poppins</option>
+                                <option value="'Playfair Display', serif">Playfair</option>
+                                <option value="'Georgia', serif">Georgia</option>
+                                <option value="monospace">Monospace</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-themes">
+                        <button type="button" class="theme-btn" data-theme="oscuro">Oscuro</button>
+                        <button type="button" class="theme-btn" data-theme="minimalista">Minimalista</button>
+                        <button type="button" class="theme-btn" data-theme="colorido">Colorido</button>
+                        <button type="button" class="theme-btn" data-theme="elegante">Elegante</button>
+                        <button type="button" class="theme-btn" data-theme="futurista">Futurista</button>
+                        <button type="button" class="theme-btn" data-theme="naturaleza">Naturaleza</button>
+                    </div>
+                </div>
+                
+                <button type="submit" id="generate-btn">Generar página</button>
+
+                <div id="status" class="status"></div>
+            </form>
+
+            <!-- Consejos y Ejemplos -->
+            <div class="hint-box">
+                <h2>Consejos Avanzados</h2>
+                <ul>
+                    <li><strong>Especifica colores:</strong> "color primario #ff0000, fondo #f8fafc"</li>
+                    <li><strong>Menciona temas:</strong> "tema restaurante", "portfolio creativo"</li>
+                    <li><strong>Define tipografías:</strong> "fuente principal Roboto, titulos Montserrat"</li>
+                    <li><strong>Sé específico:</strong> "header con menú fijo, hero section con call to action"</li>
+                </ul>
+            </div>
+
+            <div class="examples">
+                <h4>Ejemplos de prompts:</h4>
+                
+                <div class="example-prompt" onclick="loadExample(1)">
+                    <strong>Portfolio Minimalista:</strong> "Portfolio personal con colores #0f172a y #38bdf8, tema minimalista, tipografía Inter"
+                </div>
+                
+                <div class="example-prompt" onclick="loadExample(2)">
+                    <strong>Restaurante Elegante:</strong> "Sitio web para restaurante italiano con colores #1e293b y #f59e0b, tema elegante, fuente Georgia"
+                </div>
+                
+                <div class="example-prompt" onclick="loadExample(3)">
+                    <strong>Tienda Online:</strong> "E-commerce de moda con paleta pastel, tema colorido, tipografía moderna sans-serif"
+                </div>
+                
+                <div class="example-prompt" onclick="loadExample(4)">
+                    <strong>Blog Tecnológico:</strong> "Blog de tecnología con tema oscuro, colores #0f0f23 y #00ff88, fuente monospace"
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT COLUMN: Preview -->
+        <section class="column right-column">
+            <h2>Vista previa generada</h2>
+
+            <div style="display:flex; gap:10px; margin-bottom:15px; flex-wrap: wrap;">
+                <button id="download-img" class="download-btn"> Descargar WebP</button>
+                <button id="download-zip" class="download-btn">Descargar HTML + CSS</button>
+                <button id="clear-preview" class="download-btn"> Limpiar Vista</button>
+                <button id="refresh-preview" class="download-btn"> Recargar</button>
+            </div>
+
+            <div class="preview-container">
+                <iframe id="preview-frame" title="Vista previa IA"></iframe>
+                <div id="preview-overlay" class="preview-overlay">
+                    <p>Haz clic en enlaces para navegar entre páginas generadas</p>
+                </div>
+            </div>
+            
+            <div class="preview-info">
+                <p><strong>Interactividad:</strong> Haz clic en los enlaces dentro de la vista previa para navegar. Los enlaces internos generarán nuevas páginas relacionadas.</p>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    const GENERATE_URL = "{{ url_for('generate') }}";
+    const NAVIGATE_URL = "{{ url_for('navigate') }}";
+    
+    // Funciones para ejemplos
+    window.loadExample = function(exampleNum) {
+        const examples = [
+            `Portfolio personal para diseñador gráfico especializado en branding.
+            
+            Especificaciones de diseño:
+            - Color primario: #0f172a (azul oscuro elegante)
+            - Color secundario: #38bdf8 (azul claro vibrante)
+            - Tema: portfolio minimalista y profesional
+            - Tipografía: Inter, sans-serif
+            - Estilo: diseño modular con tarjetas
+            - Incluir: hero con foto y título, sección de proyectos con grid, about me, habilidades, contacto
+            - Efectos: hover sutiles en tarjetas, animaciones suaves
+            - Responsive: mobile-first design`,
+            
+            `Sitio web para restaurante italiano "La Trattoria Auténtica".
+            
+            Especificaciones de diseño:
+            - Color primario: #1e293b (azul marino elegante)
+            - Color secundario: #f59e0b (dorado cálido)
+            - Color acento: #dc2626 (rojo italiano)
+            - Tema: restaurante elegante y tradicional
+            - Tipografía: Georgia, serif (para un look clásico)
+            - Estilo: diseño cálido y acogedor
+            - Incluir: hero con slideshow de comida, menú categorizado, galería, formulario de reservas, ubicación con mapa
+            - Elementos: íconos de comida, ratings, precios`,
+            
+            `Tienda online de ropa urbana y streetwear "UrbanStyle".
+            
+            Especificaciones de diseño:
+            - Paleta de colores: pastel moderna (#f8fafc, #e2e8f0, #cbd5e1)
+            - Color acento: #ec4899 (rosa neón)
+            - Tema: e-commerce moderno y juvenil
+            - Tipografía: Poppins, sans-serif (moderna y legible)
+            - Estilo: diseño clean con toques de color
+            - Incluir: catálogo de productos con filtros, carrito de compras, proceso de checkout, blog de moda, testimonios
+            - Features: búsqueda, categorías, wishlist`,
+            
+            `Blog especializado en tecnología y programación "CodeFuture".
+            
+            Especificaciones de diseño:
+            - Color primario: #0f0f23 (fondo oscuro futurista)
+            - Color secundario: #00ff88 (verde neón tecnológico)
+            - Color acento: #6366f1 (índigo)
+            - Tema: blog tecnológico futurista
+            - Tipografía: 'Courier New', monospace (estilo código)
+            - Estilo: dark theme con efectos de neón
+            - Incluir: lista de artículos con tags, búsqueda, sidebar con categorías, área de comentarios, newsletter
+            - Efectos: sintax highlighting, animaciones de carga`
+        ];
+        
+        const promptInput = document.getElementById("prompt");
+        promptInput.value = examples[exampleNum - 1];
+        promptInput.focus();
+        
+        // Scroll suave al textarea
+        promptInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+</script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
